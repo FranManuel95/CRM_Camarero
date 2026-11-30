@@ -1985,6 +1985,8 @@ export function reducirCliente(
         estado.cuentas.push(cuenta);
       }
       const confirmar = estado.ajustes.confirmarPedidosQR;
+      const unidades = accion.lineas.reduce((s, l) => s + l.cantidad, 0);
+      const cosas = `${unidades} ${unidades === 1 ? "cosa" : "cosas"}`;
       const lineas = crearLineas(
         estado,
         accion.lineas,
@@ -1995,16 +1997,11 @@ export function reducirCliente(
       );
       cuenta.lineas.push(...lineas);
       if (confirmar) {
-        const unidades = lineas.reduce((s, l) => s + l.cantidad, 0);
-        avisar(
-          estado,
-          ctx,
-          mesaId,
-          "pedido_qr",
-          `${unidades} ${unidades === 1 ? "cosa" : "cosas"} por aceptar`,
-        );
+        avisar(estado, ctx, mesaId, "pedido_qr", `${cosas} por aceptar`);
       } else {
+        // Directo a cocina y barra (y a su impresora); en la sala, un aviso para enterarse.
         mandarRonda(estado, ctx, trabajos, cuenta, lineas, null);
+        if (!llevar) avisar(estado, ctx, mesaId, "pedido_qr", `${cosas}: ya en cocina y barra`);
       }
       break;
     }

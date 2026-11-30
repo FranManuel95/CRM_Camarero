@@ -116,7 +116,11 @@ export function Sala() {
           <h1 id="titulo-sala" className="sr-only">
             Sala
           </h1>
-          <div role="tablist" aria-label="Zonas" className="flex basis-full gap-1 overflow-x-auto p-0.5">
+          <div
+            role="tablist"
+            aria-label="Zonas"
+            className="flex basis-full gap-1 overflow-x-auto p-0.5"
+          >
             {zonas.map((z) => {
               const conAviso = estado.mesas.some(
                 (m) =>
@@ -333,6 +337,13 @@ function Leyenda() {
 function FilaAviso({ aviso, ahora }: { aviso: Aviso; ahora: string }) {
   const { estado, hacer } = useDatos();
   const mesa = buscarMesa(estado, aviso.mesaId);
+  // Un pedido del QR por aceptar se quita aceptándolo; si ya fue directo a cocina, con «Hecho».
+  const porAceptar = estado.cuentas.some(
+    (c) =>
+      c.mesaId === aviso.mesaId &&
+      c.estado === "abierta" &&
+      c.lineas.some((l) => l.estado === "por_confirmar"),
+  );
   const Icono = ICONO_AVISO[aviso.tipo];
   const minutos = minutosEntre(aviso.creadoEn, ahora);
   return (
@@ -367,7 +378,7 @@ function FilaAviso({ aviso, ahora }: { aviso: Aviso; ahora: string }) {
             Ver
           </Link>
         ) : null}
-        {aviso.tipo !== "pedido_qr" && (
+        {(aviso.tipo !== "pedido_qr" || !porAceptar) && (
           <Boton
             tamano="pequeno"
             onClick={() => hacer({ tipo: "atender_aviso", avisoId: aviso.id })}

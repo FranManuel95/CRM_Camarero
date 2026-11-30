@@ -226,6 +226,12 @@ describe("pedidos desde el QR", () => {
       ctx,
     );
     expect(r.trabajos.map((j) => j.titulo)).toEqual(["Cocina · Mesa 1 · ronda 1"]);
+    // Y en la sala queda un aviso para enterarse, que se quita con «Hecho».
+    const aviso = r.estado.avisos.find((a) => !a.atendido)!;
+    expect(aviso).toMatchObject({ tipo: "pedido_qr", detalle: "1 cosa: ya en cocina y barra" });
+    t.estado = r.estado;
+    t.hacer({ tipo: "atender_aviso", avisoId: aviso.id });
+    expect(t.estado.avisos.some((a) => !a.atendido)).toBe(false);
   });
 
   it("rechaza QR viejos, productos agotados y pedir la cuenta sin consumir", () => {
