@@ -24,6 +24,7 @@ import {
   totalPagos,
 } from "./importes";
 import { categoriaEnServicio, MAX_CARTAS } from "./cartas";
+import { gruposDe, MAX_COMPLEMENTOS, MAX_COMPLEMENTOS_PRODUCTO } from "./complementos";
 import { buscarMesa, lineasPara, MESA_VENTA_RAPIDA, PREFIJO_LLEVAR } from "./selectores";
 import { descontar, devolver, redondear, revisarAgotados } from "./stock";
 import { activa, type Funcion, FUNCIONES } from "./funciones";
@@ -37,6 +38,7 @@ import { diasDeSemana, instante, jornadaAbierta, lunesDe } from "./equipo";
 import { sumarDias } from "./informes";
 import { diaLocal, formatearHora } from "../fechas";
 import type {
+  GrupoOpciones,
   Aviso,
   Centimos,
   ClienteClub,
@@ -158,7 +160,7 @@ function crearLineas(
       iva: producto.iva,
       destino: categoria?.destino ?? "cocina",
       cantidad: p.cantidad,
-      opciones: elegirOpciones(producto, p.opciones),
+      opciones: elegirOpciones(producto, p.opciones, estado.complementos),
       nota: p.nota,
       ...(p.despues && activa(estado.ajustes, "paraDespues") ? { despues: true } : {}),
       creadaEn: ctx.ahora,
@@ -169,10 +171,14 @@ function crearLineas(
   });
 }
 
-export function elegirOpciones(producto: Producto, ids: string[]): OpcionElegida[] {
+export function elegirOpciones(
+  producto: Producto,
+  ids: string[],
+  complementos?: GrupoOpciones[],
+): OpcionElegida[] {
   const elegidas: OpcionElegida[] = [];
   const usados = new Set<string>();
-  for (const grupo of producto.grupos) {
+  for (const grupo of gruposDe(producto, complementos)) {
     const delGrupo = grupo.opciones.filter((o) => ids.includes(o.id));
     if (grupo.obligatorio && delGrupo.length === 0)
       falla(`Elige ${grupo.nombre.toLowerCase()} para ${producto.nombre}.`);
@@ -1348,6 +1354,10 @@ function reducirEncargado(
     case "guardar_producto": {
       const { id, receta, ...datos } = accion.producto;
       buscar(estado.categorias, datos.categoriaId, "esa categoría");
+      if (datos.complementos)
+        datos.complementos = datos.complementos.filter((c) =>
+          estado.complementos?.some((x) => x.id === c),
+        );
       for (const r of receta ?? []) buscar(estado.ingredientes, r.ingredienteId, "ese ingrediente");
       const producto = id
         ? Object.assign(buscar(estado.productos, id, "ese producto"), datos)
@@ -1356,6 +1366,42 @@ function reducirEncargado(
       else delete producto.receta;
       if (producto.disponible) delete producto.agotadoPorStock;
       revisarAgotados(estado);
+      break;
+    }
+    case "guardar_complemento": {
+      const lista = (estado.complementos ??= []);
+      const { complemento } = accion;
+      const previo = lista.find((c) => c.id === complemento.id);
+      if (previo) Object.assign(previo, complemento);
+      else {
+        if (lista.length >= MAX_COMPLEMENTOS)
+          falla(`Como mucho ${MAX_COMPLEMENTOS} complementos. Borra alguno que no uses.`);
+        lista.push(complemento);
+      }
+      if (accion.productoIds) {
+        const quiere = new Set(accion.productoIds);
+        for (const p of estado.productos) {
+          const tiene = p.complementos?.includes(complemento.id) ?? false;
+          if (quiere.has(p.id) && !tiene) {
+            if ((p.complementos?.length ?? 0) >= MAX_COMPLEMENTOS_PRODUCTO)
+              falla(`${p.nombre} ya lleva ${MAX_COMPLEMENTOS_PRODUCTO} complementos.`);
+            (p.complementos ??= []).push(complemento.id);
+          } else if (!quiere.has(p.id) && tiene) {
+            p.complementos = p.complementos!.filter((c) => c !== complemento.id);
+            if (!p.complementos.length) delete p.complementos;
+          }
+        }
+      }
+      break;
+    }
+    case "borrar_complemento": {
+      buscar(estado.complementos ?? [], accion.complementoId, "ese complemento");
+      estado.complementos = estado.complementos!.filter((c) => c.id !== accion.complementoId);
+      for (const p of estado.productos) {
+        if (!p.complementos?.includes(accion.complementoId)) continue;
+        p.complementos = p.complementos.filter((c) => c !== accion.complementoId);
+        if (!p.complementos.length) delete p.complementos;
+      }
       break;
     }
     case "guardar_ingrediente": {

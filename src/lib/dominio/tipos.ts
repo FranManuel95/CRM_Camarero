@@ -323,6 +323,11 @@ export type Producto = {
   oculto?: boolean;
   /** Favorito: lo fija el encargado y sale siempre en «Rápidos» (y destacado en la carta QR). */
   favorito?: boolean;
+  /**
+   * Complementos compartidos que lleva (ids de `Estado.complementos`), después de sus propias
+   * opciones. Se editan una vez para todos los productos que los usan. Ver complementos.ts.
+   */
+  complementos?: Id[];
 };
 
 export type EstadoLinea =
@@ -811,6 +816,8 @@ export type Estado = {
   /** Cartas: Desayunos, Comidas, Copas… (sin ninguna, toda la carta a la vez). */
   cartas?: CartaHoraria[];
   productos: Producto[];
+  /** Grupos de opciones que comparten varios productos («Extras de tostada», «Pan»…). */
+  complementos?: GrupoOpciones[];
   cuentas: Cuenta[];
   tickets: Ticket[];
   gastos: Gasto[];

@@ -144,6 +144,14 @@ export function describir(accion: AccionPersonal, antes: Estado, despues: Estado
     }
     case "borrar_producto":
       return `Quitó ${nombreDe(antes.productos, accion.productoId)} de la carta`;
+    case "guardar_complemento": {
+      const { nombre, id } = accion.complemento;
+      const nuevo = !antes.complementos?.some((c) => c.id === id);
+      const usos = despues.productos.filter((p) => p.complementos?.includes(id)).length;
+      return `${nuevo ? "Creó" : "Cambió"} el complemento «${nombre}» (en ${usos} ${usos === 1 ? "producto" : "productos"})`;
+    }
+    case "borrar_complemento":
+      return `Borró el complemento «${nombreDe(antes.complementos ?? [], accion.complementoId)}»`;
     case "guardar_zona":
       return accion.zona.id
         ? `Cambió la zona ${accion.zona.nombre}`

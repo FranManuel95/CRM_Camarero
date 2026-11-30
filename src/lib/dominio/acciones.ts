@@ -342,9 +342,18 @@ export const accionEncargado = z.discriminatedUnion("tipo", [
       coste: centimos.optional(),
       receta: receta.optional(),
       oculto: z.boolean().optional(),
+      /** Complementos compartidos que lleva. Sin el campo, se quedan los que tenía. */
+      complementos: z.array(id).max(10).optional(),
     }),
   }),
   z.object({ tipo: z.literal("borrar_producto"), productoId: id }),
+  /** Un complemento compartido y, si se dice, qué productos lo llevan (exactamente esos). */
+  z.object({
+    tipo: z.literal("guardar_complemento"),
+    complemento: grupoOpciones,
+    productoIds: z.array(id).max(2000).optional(),
+  }),
+  z.object({ tipo: z.literal("borrar_complemento"), complementoId: id }),
   z.object({
     tipo: z.literal("guardar_ingrediente"),
     ingrediente: z.object({

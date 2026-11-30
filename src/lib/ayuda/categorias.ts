@@ -82,6 +82,7 @@ export const TEMAS: Tema[] = [
           "oculto",
           "favorito",
           "opciones",
+          "complementos",
           "alergenos",
           "menu-del-dia",
         ],

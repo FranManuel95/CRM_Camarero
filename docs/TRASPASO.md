@@ -448,3 +448,16 @@ Estado en versión 7 (`clientes`; fuera `pagosOnline`). Todo con pruebas unitari
 - `/registro` ya no es un formulario público: explica que el alta la hace Comanda; dentro de un
   desplegable queda el formulario para crear la cuenta de administración la primera vez.
 - «Mis bares» del dueño: solo sus bares, sin «Dar de alta un bar».
+
+## Complementos compartidos (30/11/2026)
+
+- `Estado.complementos` (grupos de opciones) y `Producto.complementos` (ids). `gruposDe` (en
+  `src/lib/dominio/complementos.ts`) junta los propios del producto y, detrás, sus complementos;
+  no repite los que ya vengan puestos (la copia del aparato sin conexión los trae así).
+- Las vistas (`vistaPersonal`, `vistaCliente`) mandan los productos con los complementos ya en
+  `grupos`: carta del camarero, venta rápida y carta QR no cambian. El editor separa los propios
+  con `gruposPropios` y, al guardar un producto entero (también al reordenar), manda solo esos.
+- Acciones `guardar_complemento` (con `productoIds`: la lista exacta de productos que lo llevan)
+  y `borrar_complemento`. `guardar_producto` sin `complementos` conserva los que tenía.
+- Gestión → Carta → «Complementos»: lista, alta/edición con `EditorGrupo` (compartido con el
+  editor de producto) y asignación por categoría o producto a producto.

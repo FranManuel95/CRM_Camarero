@@ -12,30 +12,34 @@ import {
   ALERGENOS,
   type Categoria,
   type Destino,
-  type GrupoOpciones,
   NOMBRE_ALERGENO,
   type Producto,
 } from "@/lib/dominio/tipos";
 
+import { gruposPropios } from "@/lib/dominio/complementos";
+import {
+  aGrupoBorrador,
+  EditorGrupo,
+  type GrupoBorrador,
+  grupoVacio,
+  leerGrupo,
+  nuevoId,
+} from "./editor-grupo";
 import { aBorrador, Escandallo, type LineaBorrador, leerReceta } from "./escandallo";
 
-const nuevoId = () => Math.random().toString(36).slice(2, 10);
 const aTexto = (c: number) => (c / 100).toFixed(2).replace(".", ",");
 
-type BorradorProducto = Omit<Producto, "id" | "precio" | "coste" | "grupos" | "receta"> & {
+type BorradorProducto = Omit<
+  Producto,
+  "id" | "precio" | "coste" | "grupos" | "receta" | "complementos"
+> & {
   id?: string;
   precio: string;
   coste: string;
   receta: LineaBorrador[];
-  grupos: (Omit<GrupoOpciones, "opciones"> & {
-    opciones: {
-      id: string;
-      nombre: string;
-      nombreEn?: string;
-      suplemento: string;
-      destino?: Destino;
-    }[];
-  })[];
+  /** Sus propias opciones (las de los complementos se editan aparte). */
+  grupos: GrupoBorrador[];
+  complementos: string[];
 };
 
 /** Menú del día de partida: el encargado solo cambia los platos y el precio. */
@@ -59,6 +63,7 @@ function menuDelDia(categoriaId: string, orden: number): BorradorProducto {
     orden,
     coste: "",
     receta: [],
+    complementos: [],
     grupos: [
       {
         id: nuevoId(),
@@ -103,13 +108,8 @@ function borradorDe(p: Producto): BorradorProducto {
     precio: aTexto(p.precio),
     coste: p.coste === undefined ? "" : aTexto(p.coste),
     receta: aBorrador(p.receta),
-    grupos: p.grupos.map((g) => ({
-      ...g,
-      opciones: g.opciones.map((o) => ({
-        ...o,
-        suplemento: o.suplemento ? aTexto(o.suplemento) : "",
-      })),
-    })),
+    grupos: gruposPropios(p).map(aGrupoBorrador),
+    complementos: p.complementos ?? [],
   };
 }
 
@@ -147,6 +147,7 @@ export function EditorCarta({
       disponible: true,
       orden: (productos.at(-1)?.orden ?? -1) + 1,
       grupos: [],
+      complementos: [],
       coste: "",
       receta: [],
     });
@@ -172,12 +173,7 @@ export function EditorCarta({
           precio,
           coste,
           receta,
-          grupos: prod.grupos.map((g) => ({
-            ...g,
-            opciones: g.opciones
-              .filter((o) => o.nombre.trim())
-              .map((o) => ({ ...o, suplemento: leerEuros(o.suplemento || "0") ?? 0 })),
-          })),
+          grupos: prod.grupos.map(leerGrupo),
         },
       },
       "Guardado en la carta",
@@ -189,8 +185,15 @@ export function EditorCarta({
     const i = productos.findIndex((x) => x.id === p.id);
     const otro = productos[i + dir];
     if (!otro) return;
-    await hacer({ tipo: "guardar_producto", producto: { ...p, orden: otro.orden } });
-    await hacer({ tipo: "guardar_producto", producto: { ...otro, orden: p.orden } });
+    // Con sus opciones propias: las de los complementos no se copian en el producto.
+    await hacer({
+      tipo: "guardar_producto",
+      producto: { ...p, grupos: gruposPropios(p), orden: otro.orden },
+    });
+    await hacer({
+      tipo: "guardar_producto",
+      producto: { ...otro, grupos: gruposPropios(otro), orden: p.orden },
+    });
   }
 
   return (
@@ -722,149 +725,70 @@ export function EditorCarta({
               </div>
             </fieldset>
 
+            {(estado.complementos?.length ?? 0) > 0 && (
+              <fieldset className="sm:col-span-2">
+                <legend className="mb-1 text-sm font-semibold">Complementos</legend>
+                <p className="mb-2 text-xs text-tinta-suave">
+                  Opciones que comparten varios productos. Se editan una vez en «Complementos»,
+                  debajo de la carta.
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {estado.complementos!.map((c) => {
+                    const lleva = prod.complementos.includes(c.id);
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        aria-pressed={lleva}
+                        onClick={() =>
+                          setProd({
+                            ...prod,
+                            complementos: lleva
+                              ? prod.complementos.filter((x) => x !== c.id)
+                              : [...prod.complementos, c.id],
+                          })
+                        }
+                        className={clsx(
+                          "h-9 rounded-full px-3 text-sm ring-1",
+                          lleva ? "bg-tinta text-white ring-tinta" : "bg-white ring-zinc-oscuro",
+                        )}
+                      >
+                        {c.nombre}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
+
             <fieldset className="sm:col-span-2">
-              <legend className="mb-2 text-sm font-semibold">Opciones y extras</legend>
+              <legend className="mb-2 text-sm font-semibold">
+                Opciones y extras de este producto
+              </legend>
               <p className="mb-2 text-xs text-tinta-suave">
                 «Quién la prepara»: por ejemplo, la bebida de un menú va a barra aunque el menú sea
                 de cocina.
               </p>
-              {prod.grupos.map((g, gi) => {
-                const cambiarGrupo = (cambios: Partial<BorradorProducto["grupos"][number]>) =>
-                  setProd({
-                    ...prod,
-                    grupos: prod.grupos.map((x, i) => (i === gi ? { ...x, ...cambios } : x)),
-                  });
-                return (
-                  <div key={g.id} className="mb-3 rounded-xl bg-zinc-claro p-3">
-                    <div className="mb-2 flex flex-wrap items-center gap-2">
-                      <input
-                        className={clsx(claseEntrada, "flex-1")}
-                        value={g.nombre}
-                        placeholder="Punto, Extras, Leche…"
-                        aria-label="Nombre del grupo"
-                        onChange={(e) => cambiarGrupo({ nombre: e.target.value })}
-                      />
-                      <label className="flex items-center gap-1 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={g.obligatorio}
-                          onChange={(e) => cambiarGrupo({ obligatorio: e.target.checked })}
-                        />{" "}
-                        Obligatorio
-                      </label>
-                      <label className="flex items-center gap-1 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={g.multiple}
-                          onChange={(e) => cambiarGrupo({ multiple: e.target.checked })}
-                        />{" "}
-                        Varias
-                      </label>
-                      <Boton
-                        tamano="pequeno"
-                        variante="fantasma"
-                        aria-label="Quitar grupo"
-                        onClick={() =>
-                          setProd({ ...prod, grupos: prod.grupos.filter((_, i) => i !== gi) })
-                        }
-                      >
-                        <Trash2 aria-hidden className="size-4" />
-                      </Boton>
-                    </div>
-                    {g.opciones.map((o, oi) => (
-                      <div key={o.id} className="mb-1 flex gap-2">
-                        <input
-                          className={clsx(claseEntrada, "flex-1")}
-                          value={o.nombre}
-                          placeholder="Opción"
-                          aria-label="Nombre de la opción"
-                          onChange={(e) =>
-                            cambiarGrupo({
-                              opciones: g.opciones.map((x, i) =>
-                                i === oi ? { ...x, nombre: e.target.value } : x,
-                              ),
-                            })
-                          }
-                        />
-                        <input
-                          className={clsx(claseEntrada, "w-28")}
-                          value={o.suplemento}
-                          inputMode="decimal"
-                          placeholder="+0,00"
-                          aria-label="Suplemento"
-                          onChange={(e) =>
-                            cambiarGrupo({
-                              opciones: g.opciones.map((x, i) =>
-                                i === oi ? { ...x, suplemento: e.target.value } : x,
-                              ),
-                            })
-                          }
-                        />
-                        <select
-                          className={clsx(claseEntrada, "w-32")}
-                          aria-label="Quién la prepara"
-                          value={o.destino ?? ""}
-                          onChange={(e) =>
-                            cambiarGrupo({
-                              opciones: g.opciones.map((x, i) =>
-                                i === oi
-                                  ? {
-                                      ...x,
-                                      destino: (e.target.value || undefined) as Destino | undefined,
-                                    }
-                                  : x,
-                              ),
-                            })
-                          }
-                        >
-                          <option value="">Como el plato</option>
-                          <option value="cocina">Cocina</option>
-                          <option value="barra">Barra</option>
-                        </select>
-                        <Boton
-                          tamano="pequeno"
-                          variante="fantasma"
-                          aria-label="Quitar opción"
-                          className="h-11"
-                          onClick={() =>
-                            cambiarGrupo({ opciones: g.opciones.filter((_, i) => i !== oi) })
-                          }
-                        >
-                          <Trash2 aria-hidden className="size-4" />
-                        </Boton>
-                      </div>
-                    ))}
-                    <Boton
-                      tamano="pequeno"
-                      variante="fantasma"
-                      onClick={() =>
-                        cambiarGrupo({
-                          opciones: [...g.opciones, { id: nuevoId(), nombre: "", suplemento: "" }],
-                        })
-                      }
-                    >
-                      <Plus aria-hidden className="size-4" /> Opción
-                    </Boton>
-                  </div>
-                );
-              })}
+              <div className="mb-3 space-y-3">
+                {prod.grupos.map((g, gi) => (
+                  <EditorGrupo
+                    key={g.id}
+                    grupo={g}
+                    alCambiar={(cambios) =>
+                      setProd({
+                        ...prod,
+                        grupos: prod.grupos.map((x, i) => (i === gi ? { ...x, ...cambios } : x)),
+                      })
+                    }
+                    alQuitar={() =>
+                      setProd({ ...prod, grupos: prod.grupos.filter((_, i) => i !== gi) })
+                    }
+                  />
+                ))}
+              </div>
               <Boton
                 tamano="pequeno"
-                onClick={() =>
-                  setProd({
-                    ...prod,
-                    grupos: [
-                      ...prod.grupos,
-                      {
-                        id: nuevoId(),
-                        nombre: "",
-                        obligatorio: false,
-                        multiple: false,
-                        opciones: [{ id: nuevoId(), nombre: "", suplemento: "" }],
-                      },
-                    ],
-                  })
-                }
+                onClick={() => setProd({ ...prod, grupos: [...prod.grupos, grupoVacio()] })}
               >
                 <Plus aria-hidden className="size-4" /> Añadir grupo de opciones
               </Boton>

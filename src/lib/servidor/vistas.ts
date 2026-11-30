@@ -1,4 +1,5 @@
 import { DIAS_EN_PANTALLA } from "../constantes";
+import { productosConComplementos } from "../dominio/complementos";
 import { servicios } from "./servicios";
 import { activa, disponible } from "../dominio/funciones";
 import { cuentaDeMesa } from "../dominio/reducir";
@@ -69,6 +70,8 @@ export function vistaPersonal(
     /** A qué AEAT van los registros de VERI*FACTU (pruebas mientras no se diga otra cosa). */
     entornoAeat: process.env.VERIFACTU_ENTORNO === "produccion" ? "produccion" : "pruebas",
     empleados: estado.empleados.map((e) => ({ ...e, pin: "" })),
+    /** Con sus complementos compartidos ya puestos en `grupos` (el editor separa los suyos). */
+    productos: productosConComplementos(estado),
     cuentas: estado.cuentas.filter((c) => cuentaEnJuego(c, ahora)),
     tickets: estado.tickets.filter((t) => t.fecha >= desdeTickets),
     turnos: estado.turnos
@@ -215,7 +218,7 @@ export function vistaCliente(estado: Estado, token: string, ahora = new Date().t
     /** Solo en los encargos para llevar. */
     llevar: encargo?.llevar ? { recogida: encargo.llevar.recogida } : null,
     categorias: categorias.map(({ id, nombre, nombreEn }) => ({ id, nombre, nombreEn })),
-    productos: estado.productos
+    productos: productosConComplementos(estado)
       .filter((p) => ids.has(p.categoriaId) && !p.oculto)
       .sort((a, b) => a.orden - b.orden)
       .map(
