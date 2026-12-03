@@ -81,4 +81,11 @@ describe("ESC/POS", () => {
     expect(linea).toHaveLength(32);
     expect(String.fromCharCode(...linea.slice(-8))).toBe("2,00 EUR");
   });
+
+  it("el espacio especial de los precios sale como espacio, no como «?»", () => {
+    expect(codificarTexto("2,00\u00a0€")).toEqual([0x32, 0x2c, 0x30, 0x30, 0x20, 0xd5]);
+    expect(codificarTexto("2,00\u202f€", "basica")).toEqual([
+      0x32, 0x2c, 0x30, 0x30, 0x20, 0x45, 0x55, 0x52,
+    ]);
+  });
 });

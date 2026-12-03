@@ -81,7 +81,9 @@ const SUSTITUTOS: Record<string, string> = {
   "”": '"',
   "‘": "'",
   "’": "'",
-  " ": " ",
+  // Los espacios especiales que pone el formato de los precios («2,00 €»).
+  "\u00a0": " ",
+  "\u202f": " ",
 };
 
 export function codificarTexto(texto: string, letras: LetrasImpresora = "europa"): number[] {
