@@ -112,3 +112,31 @@ test("si el bar lo pide, al mandar se elige con papel o solo en pantalla", async
     await ajustes(false);
   }
 });
+
+test("a lo anotado se le pone una nota antes de mandarlo", async ({ page }, info) => {
+  await entrar(page, "1234");
+  const { mesa, cuentaId, uno } = await mesaConComanda(
+    page,
+    `nota-${info.project.name}`,
+    info.project.name === "movil" ? -7 : -8,
+    false,
+  );
+  try {
+    await page.goto(`/sala/${mesa.id}?abrir=cuenta`);
+    await listo(page);
+    await page.getByRole("button", { name: `Poner una nota a ${uno.nombre}` }).click();
+    const dialogo = page.getByRole("dialog", { name: `Nota para ${uno.nombre}` });
+    await dialogo.getByRole("button", { name: "Con limón" }).click();
+    const axe = await new AxeBuilder({ page }).include("dialog").disableRules(["region"]).analyze();
+    expect(axe.violations.map((v) => v.id)).toEqual([]);
+    await dialogo.getByRole("button", { name: "Guardar" }).click();
+    await expect(dialogo).toBeHidden();
+    await expect(page.getByText("«Con limón»").first()).toBeVisible();
+    const linea = (await leer(page)).cuentas
+      .find((c) => c.id === cuentaId)!
+      .lineas.find((l) => l.nombre === uno.nombre)! as { nota?: string };
+    expect(linea.nota).toBe("Con limón");
+  } finally {
+    await accion(page, { tipo: "anular_cuenta", cuentaId });
+  }
+});

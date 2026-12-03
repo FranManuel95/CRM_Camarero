@@ -8,6 +8,7 @@ import {
   Check,
   ChefHat,
   Gift,
+  MessageSquare,
   Minus,
   Plus,
   Percent,
@@ -22,7 +23,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useDatos, useFuncion, usePuede } from "@/components/datos-personal";
-import { Boton, Dialogo, Vacio } from "@/components/ui";
+import { Boton, Campo, claseEntrada, Dialogo, Vacio } from "@/components/ui";
 import {
   euros,
   importeLinea,
@@ -560,6 +561,7 @@ function Lineas({
   const puedeInvitar = usePuede("invitar");
   const ahora = useAhora();
   const [anulando, setAnulando] = useState<LineaCuenta | null>(null);
+  const [notando, setNotando] = useState<LineaCuenta | null>(null);
 
   return (
     <>
@@ -677,6 +679,14 @@ function Lineas({
                       >
                         <Plus aria-hidden className="size-4" />
                       </Boton>
+                      <Boton
+                        tamano="pequeno"
+                        variante="fantasma"
+                        aria-label={`${l.nota ? "Cambiar la nota" : "Poner una nota"} a ${l.nombre}`}
+                        onClick={() => setNotando(l)}
+                      >
+                        <MessageSquare aria-hidden className="size-4" /> Nota
+                      </Boton>
                       {(paraDespues || l.despues) && (
                         <Boton
                           tamano="pequeno"
@@ -748,6 +758,19 @@ function Lineas({
           );
         })}
       </ul>
+      {notando && (
+        <NotaLinea
+          key={notando.id}
+          linea={notando}
+          alCerrar={() => setNotando(null)}
+          alGuardar={async (nota) => {
+            if (
+              await hacer({ tipo: "cambiar_nota", cuentaId: cuenta.id, lineaId: notando.id, nota })
+            )
+              setNotando(null);
+          }}
+        />
+      )}
       {anulando && (
         <AnularLineas
           key={anulando.id}
@@ -831,6 +854,67 @@ function Mover({
             </div>
           </div>
         ))}
+    </Dialogo>
+  );
+}
+
+/** Atajos de nota para lo que más se pide en barra; también se puede escribir. */
+const NOTAS_RAPIDAS = [
+  "Sin hielo",
+  "Con hielo",
+  "Con limón",
+  "Bien fría",
+  "Del tiempo",
+  "Para llevar",
+];
+
+function NotaLinea({
+  linea,
+  alCerrar,
+  alGuardar,
+}: {
+  linea: LineaCuenta;
+  alCerrar: () => void;
+  alGuardar: (nota: string) => Promise<void>;
+}) {
+  const [nota, setNota] = useState(linea.nota);
+  return (
+    <Dialogo abierto alCerrar={alCerrar} titulo={`Nota para ${linea.nombre}`}>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {NOTAS_RAPIDAS.map((n) => (
+          <Boton
+            key={n}
+            tamano="pequeno"
+            aria-pressed={nota === n}
+            variante={nota === n ? "primario" : "secundario"}
+            onClick={() => setNota(nota === n ? "" : n)}
+          >
+            {n}
+          </Boton>
+        ))}
+      </div>
+      <Campo etiqueta="Nota para cocina o barra" className="mb-4">
+        <input
+          className={claseEntrada}
+          value={nota}
+          maxLength={140}
+          autoFocus
+          onChange={(e) => setNota(e.target.value)}
+          placeholder="Sin cebolla, poco hecho…"
+        />
+      </Campo>
+      <div className="flex justify-between gap-2">
+        {linea.nota ? (
+          <Boton variante="fantasma" onClick={() => alGuardar("")}>
+            Quitar la nota
+          </Boton>
+        ) : (
+          <span />
+        )}
+        <Boton variante="primario" onClick={() => alGuardar(nota.trim())}>
+          Guardar
+        </Boton>
+      </div>
     </Dialogo>
   );
 }

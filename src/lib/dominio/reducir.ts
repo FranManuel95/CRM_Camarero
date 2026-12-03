@@ -634,6 +634,16 @@ function aplicarPersonal(
       linea.cantidad = accion.cantidad;
       break;
     }
+    case "cambiar_nota": {
+      const linea = buscar(
+        cuentaAbierta(estado, accion.cuentaId).lineas,
+        accion.lineaId,
+        "esa línea",
+      );
+      soloEditable(linea);
+      linea.nota = accion.nota.trim();
+      break;
+    }
     case "quitar_linea": {
       const cuenta = cuentaAbierta(estado, accion.cuentaId);
       soloEditable(buscar(cuenta.lineas, accion.lineaId, "esa línea"));

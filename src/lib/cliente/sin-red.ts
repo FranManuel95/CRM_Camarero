@@ -13,6 +13,7 @@ export const SE_PUEDE_SIN_RED = new Set<AccionPersonal["tipo"]>([
   "abrir_cuenta",
   "abrir_para_llevar",
   "anotar",
+  "cambiar_nota",
   "enviar_comanda",
   "marchar",
   "marcar_lista",

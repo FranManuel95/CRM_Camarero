@@ -87,6 +87,13 @@ export const accionCamarero = z.discriminatedUnion("tipo", [
     cantidad: z.number().int().min(1).max(99),
   }),
   z.object({ tipo: z.literal("quitar_linea"), cuentaId: id, lineaId: id }),
+  /** Poner o cambiar la nota de algo anotado que aún no se ha mandado («con limón»). */
+  z.object({
+    tipo: z.literal("cambiar_nota"),
+    cuentaId: id,
+    lineaId: id,
+    nota: texto(140).default(""),
+  }),
   z.object({
     tipo: z.literal("anular_linea"),
     cuentaId: id,

@@ -484,3 +484,30 @@ describe("anular varias cosas de golpe", () => {
     ).toThrow(/ya estaba anulado/);
   });
 });
+
+describe("notas de lo anotado", () => {
+  it("se pone, se cambia y se quita mientras no se ha mandado", () => {
+    const t = preparar();
+    const mesa = t.estado.mesas[0]!;
+    t.hacer({ tipo: "abrir_cuenta", mesaId: mesa.id, comensales: 1 }, t.luis);
+    const cuentaId = cuentaDeMesa(t.estado, mesa.id)!.id;
+    t.hacer(
+      {
+        tipo: "anotar",
+        cuentaId,
+        lineas: [{ productoId: "prod-1-1", cantidad: 1, opciones: [], nota: "" }],
+      },
+      t.luis,
+    );
+    const lineaId = cuentaDeMesa(t.estado, mesa.id)!.lineas[0]!.id;
+    const nota = () => cuentaDeMesa(t.estado, mesa.id)!.lineas[0]!.nota;
+    t.hacer({ tipo: "cambiar_nota", cuentaId, lineaId, nota: " Con limón " }, t.luis);
+    expect(nota()).toBe("Con limón");
+    t.hacer({ tipo: "cambiar_nota", cuentaId, lineaId, nota: "" }, t.luis);
+    expect(nota()).toBe("");
+    t.hacer({ tipo: "enviar_comanda", cuentaId }, t.luis);
+    expect(() =>
+      t.hacer({ tipo: "cambiar_nota", cuentaId, lineaId, nota: "Sin hielo" }, t.luis),
+    ).toThrow(/ya se ha mandado/);
+  });
+});
