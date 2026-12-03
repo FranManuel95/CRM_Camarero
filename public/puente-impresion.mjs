@@ -437,6 +437,30 @@ const carpetaInstalada = () =>
     ? path.join(process.env.LOCALAPPDATA ?? os.homedir(), "ComandaPuente")
     : path.join(os.homedir(), ".comanda-puente");
 
+const NOMBRE_INICIO_WINDOWS = "TPV Al Toque - puente de impresion.vbs";
+const NOMBRE_ANTIGUO_WINDOWS = "Comanda - puente de impresion.cmd";
+
+function carpetaInicioWindows() {
+  return path.join(
+    process.env.APPDATA ?? path.join(os.homedir(), "AppData", "Roaming"),
+    "Microsoft",
+    "Windows",
+    "Start Menu",
+    "Programs",
+    "Startup",
+  );
+}
+
+/** Para los puentes que estén corriendo (los arrancados desde la carpeta instalada). */
+async function pararWindows() {
+  const orden =
+    "Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq 'node.exe' -or $_.Name -eq 'cmd.exe') " +
+    "-and $_.CommandLine -like '*ComandaPuente*' -and $_.ProcessId -ne " +
+    process.pid +
+    " } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }";
+  await ejecutar("powershell.exe", ["-NoProfile", "-Command", orden]).catch(() => {});
+}
+
 async function instalar(direccion, clave) {
   const carpeta = carpetaInstalada();
   await fs.mkdir(carpeta, { recursive: true });
@@ -445,32 +469,31 @@ async function instalar(direccion, clave) {
   const node = process.execPath;
 
   if (process.platform === "win32") {
-    const inicio = path.join(
-      process.env.APPDATA ?? path.join(os.homedir(), "AppData", "Roaming"),
-      "Microsoft",
-      "Windows",
-      "Start Menu",
-      "Programs",
-      "Startup",
-    );
-    const cmd = path.join(inicio, "Comanda - puente de impresion.cmd");
+    const inicio = carpetaInicioWindows();
+    const registro = path.join(carpeta, "registro.txt");
+    // Sin ventana: un .cmd que lo vuelve a arrancar si se cae (y apunta lo que hace en un
+    // registro) y un .vbs en Inicio que lo lanza oculto. Nadie lo puede cerrar sin querer.
+    const bucle = path.join(carpeta, "arrancar.cmd");
     await fs.writeFile(
-      cmd,
+      bucle,
       [
         "@echo off",
-        'if not "%~1"=="min" (start "Comanda - puente de impresion" /min "%~f0" min & exit /b)',
-        `"${node}" "${script}" ${direccion} ${clave}`,
+        `echo Puente de impresion: arranque %date% %time% > "${registro}"`,
+        ":otra",
+        `"${node}" "${script}" ${direccion} ${clave} >> "${registro}" 2>&1`,
+        "timeout /t 5 /nobreak > nul",
+        "goto otra",
         "",
       ].join("\r\n"),
     );
-    // La orden tal cual (sin que Node la vuelva a entrecomillar): cmd.exe es muy suyo.
-    spawn("cmd.exe", ["/c", `start "" /min "${cmd}"`], {
-      detached: true,
-      stdio: "ignore",
-      windowsHide: true,
-      windowsVerbatimArguments: true,
-    }).unref();
-    decir("Instalado. Arranca solo al encender el ordenador (minimizado en la barra de tareas).");
+    const vbs = path.join(inicio, NOMBRE_INICIO_WINDOWS);
+    await fs.writeFile(vbs, `CreateObject("WScript.Shell").Run """${bucle}""", 0, False\r\n`);
+    // Lo de antes (ventana minimizada) fuera, y el que esté corriendo se para: si no, habría dos.
+    await fs.rm(path.join(inicio, NOMBRE_ANTIGUO_WINDOWS), { force: true }).catch(() => {});
+    await pararWindows();
+    spawn("wscript.exe", [vbs], { detached: true, stdio: "ignore", windowsHide: true }).unref();
+    decir("Instalado. Funciona en segundo plano, sin ventanas, y arranca solo al encender.");
+    decir(`Lo que hace queda apuntado en ${registro}`);
     decir(`Para quitarlo: node "${script}" desinstalar`);
     return;
   }
@@ -530,20 +553,9 @@ WantedBy=default.target
 
 async function desinstalar() {
   if (process.platform === "win32") {
-    await fs
-      .rm(
-        path.join(
-          process.env.APPDATA ?? path.join(os.homedir(), "AppData", "Roaming"),
-          "Microsoft",
-          "Windows",
-          "Start Menu",
-          "Programs",
-          "Startup",
-          "Comanda - puente de impresion.cmd",
-        ),
-        { force: true },
-      )
-      .catch(() => {});
+    for (const nombre of [NOMBRE_INICIO_WINDOWS, NOMBRE_ANTIGUO_WINDOWS])
+      await fs.rm(path.join(carpetaInicioWindows(), nombre), { force: true }).catch(() => {});
+    await pararWindows();
   } else if (process.platform === "darwin") {
     const plist = path.join(os.homedir(), "Library", "LaunchAgents", "es.comanda.puente.plist");
     await ejecutar("launchctl", ["unload", plist]).catch(() => {});
@@ -556,7 +568,7 @@ async function desinstalar() {
       force: true,
     });
   }
-  decir("Quitado: ya no arranca solo. (Si hay uno abierto ahora, ciérralo.)");
+  decir("Quitado: ya no arranca solo.");
 }
 
 // ---------------------------------------------------------------------------------------------
