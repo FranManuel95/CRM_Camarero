@@ -609,6 +609,19 @@ function FormularioImpresora({
           <option value={32}>58 mm (32 caracteres)</option>
         </select>
       </Campo>
+      <Campo
+        etiqueta="Tildes y €"
+        ayuda="Si en la prueba salen símbolos raros o letras chinas en vez de tildes, prueba «Básica»."
+      >
+        <select
+          className={claseEntrada}
+          value={b.letras ?? "europa"}
+          onChange={(e) => cambiar({ letras: e.target.value as "europa" | "basica" })}
+        >
+          <option value="europa">Europea: con € y mayúsculas con tilde</option>
+          <option value="basica">Básica: para impresoras sencillas (el € sale como EUR)</option>
+        </select>
+      </Campo>
       <fieldset className="space-y-2">
         <legend className="mb-1 text-sm font-semibold">Qué imprime</legend>
         <Interruptor

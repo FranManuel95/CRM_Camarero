@@ -99,7 +99,10 @@ export function almacenArchivo(): Almacen {
       });
     try {
       // En el ordenador del bar, el propio servidor hace de puente: red, sistema o puerto.
-      await enviar(salida, aEscpos(trabajo.documento, { columnas: impresora.columnas }));
+      await enviar(
+        salida,
+        aEscpos(trabajo.documento, { columnas: impresora.columnas, letras: impresora.letras }),
+      );
       await marcarTrabajo(LOCAL_ARCHIVO, trabajo.id, { estado: "impreso" });
     } catch (e) {
       await marcarTrabajo(LOCAL_ARCHIVO, trabajo.id, {

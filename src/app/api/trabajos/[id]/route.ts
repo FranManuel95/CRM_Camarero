@@ -21,9 +21,12 @@ export async function GET(request: Request, { params }: Params) {
   const impresora = estado.impresoras.find((i) => i.id === trabajo.impresoraId);
   const columnas =
     impresora?.columnas ?? (Number(new URL(request.url).searchParams.get("columnas")) || 48);
-  return new Response(Buffer.from(aEscpos(trabajo.documento, { columnas })), {
-    headers: { "Content-Type": "application/octet-stream", "Cache-Control": "no-store" },
-  });
+  return new Response(
+    Buffer.from(aEscpos(trabajo.documento, { columnas, letras: impresora?.letras })),
+    {
+      headers: { "Content-Type": "application/octet-stream", "Cache-Control": "no-store" },
+    },
+  );
 }
 
 const resultado = z

@@ -46,9 +46,9 @@ export async function GET(request: Request) {
         // Lo que leen los puentes de la primera versión.
         ip: impresora.ip,
         puerto: impresora.puerto,
-        datos: Buffer.from(aEscpos(t.documento, { columnas: impresora.columnas })).toString(
-          "base64",
-        ),
+        datos: Buffer.from(
+          aEscpos(t.documento, { columnas: impresora.columnas, letras: impresora.letras }),
+        ).toString("base64"),
       },
     ];
   });

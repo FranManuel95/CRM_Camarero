@@ -49,8 +49,9 @@ describe("ESC/POS", () => {
         { columnas: 48 },
       ),
     );
-    expect(bytes.slice(0, 5)).toEqual([0x1b, 0x40, 0x1b, 0x74, 19]);
-    expect(bytes.slice(5, 10)).toEqual([0x1b, 0x70, 0x00, 0x19, 0xfa]);
+    // Iniciar, salir del modo chino (FS .) y tabla 19 (CP858).
+    expect(bytes.slice(0, 7)).toEqual([0x1b, 0x40, 0x1c, 0x2e, 0x1b, 0x74, 19]);
+    expect(bytes.slice(7, 12)).toEqual([0x1b, 0x70, 0x00, 0x19, 0xfa]);
     expect(bytes.slice(-4)).toEqual([0x1d, 0x56, 0x42, 0x00]);
     const texto = String.fromCharCode(...bytes);
     expect(texto).toContain("\x1bE\x01Hola\n\x1bE\x00");
@@ -62,5 +63,22 @@ describe("ESC/POS", () => {
     );
     const i = bytes.findIndex((b, k) => b === 0x1d && bytes[k + 6] === 0x50);
     expect(bytes[i + 3]).toBe("https://ejemplo.invalid".length + 3);
+  });
+
+  it("con letras básicas usa la tabla 437: sin tildes en mayúsculas y el € como EUR", () => {
+    expect(codificarTexto("ñá ÓÑ €", "basica")).toEqual([
+      0xa4, 0xa0, 0x20, 0x4f, 0xa5, 0x20, 0x45, 0x55, 0x52,
+    ]);
+    const bytes = Array.from(
+      aEscpos([{ tipo: "par", izquierda: "Una caña", derecha: "2,00 €" }], {
+        columnas: 32,
+        letras: "basica",
+      }),
+    );
+    expect(bytes.slice(0, 7)).toEqual([0x1b, 0x40, 0x1c, 0x2e, 0x1b, 0x74, 0]);
+    const linea = bytes.slice(7, bytes.indexOf(0x0a, 7));
+    // Las columnas siguen cuadrando con «EUR» en vez del €.
+    expect(linea).toHaveLength(32);
+    expect(String.fromCharCode(...linea.slice(-8))).toBe("2,00 EUR");
   });
 });

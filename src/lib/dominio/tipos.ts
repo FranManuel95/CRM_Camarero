@@ -753,6 +753,11 @@ export type Impresora = {
   baudios?: number;
   /** Caracteres por línea: 48 en papel de 80 mm, 32 en papel de 58 mm. */
   columnas: number;
+  /**
+   * Letras que entiende: «europa» (con € y mayúsculas con tilde, la de siempre) o «basica»
+   * (impresoras sencillas que sacan símbolos raros con la europea).
+   */
+  letras?: "europa" | "basica";
   /** Qué imprime: comandas de cocina, de barra y/o tickets de cliente. */
   imprimeCocina: boolean;
   imprimeBarra: boolean;

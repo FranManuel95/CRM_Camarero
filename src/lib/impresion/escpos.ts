@@ -61,6 +61,17 @@ const CP858: Record<string, number> = {
   "°": 0xf8,
 };
 
+/**
+ * Página de códigos 437, la básica: la entienden todas, también las más sencillas que no hacen
+ * caso al cambio de tabla. Las mayúsculas con tilde salen sin tilde y el € como «EUR».
+ */
+const CP437: Record<string, number> = Object.fromEntries(
+  Object.entries(CP858).filter(([ch]) => !"×ÁÂÀ€ÍÓÚ".includes(ch)),
+);
+
+/** «europa»: CP858, con € y mayúsculas con tilde. «basica»: CP437, para impresoras sencillas. */
+export type LetrasImpresora = "europa" | "basica";
+
 const SUSTITUTOS: Record<string, string> = {
   "✂": "-",
   "…": "...",
@@ -73,15 +84,16 @@ const SUSTITUTOS: Record<string, string> = {
   " ": " ",
 };
 
-export function codificarTexto(texto: string): number[] {
+export function codificarTexto(texto: string, letras: LetrasImpresora = "europa"): number[] {
   const bytes: number[] = [];
+  const tabla = letras === "basica" ? CP437 : CP858;
   for (const caracter of texto) {
-    const c = SUSTITUTOS[caracter] ?? caracter;
+    const c = letras === "basica" && caracter === "€" ? "EUR" : (SUSTITUTOS[caracter] ?? caracter);
     for (const ch of c) {
       const codigo = ch.codePointAt(0) ?? 63;
       if (codigo >= 0x20 && codigo < 0x7f) bytes.push(codigo);
       else if (ch === "\n") bytes.push(0x0a);
-      else if (CP858[ch] !== undefined) bytes.push(CP858[ch]);
+      else if (tabla[ch] !== undefined) bytes.push(tabla[ch]);
       else {
         const sinTilde = ch.normalize("NFD").replace(/[̀-ͯ]/g, "");
         const c0 = sinTilde.codePointAt(0) ?? 63;
@@ -151,14 +163,19 @@ function qr(datos: string): number[] {
 export type OpcionesEscpos = {
   /** Caracteres por línea con letra normal (48 en 80 mm, 32 en 58 mm). */
   columnas: number;
-  /** Tabla de caracteres de la impresora para CP858 (19 en Epson; algunas usan 16 o 17). */
-  tablaCaracteres?: number;
+  /** Qué letras entiende (ver `LetrasImpresora`). Sin decirlo, la europea. */
+  letras?: LetrasImpresora;
 };
 
 export function aEscpos(documento: Bloque[], opciones: OpcionesEscpos): Uint8Array {
   const { columnas } = opciones;
-  const b: number[] = [ESC, 0x40, ESC, 0x74, opciones.tablaCaracteres ?? 19];
-  const linea = (texto: string) => b.push(...codificarTexto(texto), 0x0a);
+  const letras = opciones.letras ?? "europa";
+  // Iniciar, salir del modo chino (algunas vienen así de fábrica y juntan las tildes de dos en
+  // dos como si fueran caracteres chinos) y elegir la tabla: 19 = CP858 en Epson, 0 = CP437.
+  const b: number[] = [ESC, 0x40, 0x1c, 0x2e, ESC, 0x74, letras === "basica" ? 0 : 19];
+  const linea = (texto: string) => b.push(...codificarTexto(texto, letras), 0x0a);
+  // Sin €, «EUR» antes de partir las líneas: así las columnas siguen cuadrando.
+  const t = (texto: string) => (letras === "basica" ? texto.replaceAll("€", "EUR") : texto);
 
   for (const bloque of documento) {
     switch (bloque.tipo) {
@@ -167,7 +184,7 @@ export function aEscpos(documento: Bloque[], opciones: OpcionesEscpos): Uint8Arr
         b.push(ESC, 0x61, ALINEACION[bloque.alinear ?? "izquierda"]);
         if (bloque.negrita) b.push(ESC, 0x45, 1);
         if (bloque.grande) b.push(GS, 0x21, 0x11);
-        for (const l of partirTexto(bloque.texto, ancho)) linea(l);
+        for (const l of partirTexto(t(bloque.texto), ancho)) linea(l);
         if (bloque.grande) b.push(GS, 0x21, 0x00);
         if (bloque.negrita) b.push(ESC, 0x45, 0);
         b.push(ESC, 0x61, 0);
@@ -175,7 +192,7 @@ export function aEscpos(documento: Bloque[], opciones: OpcionesEscpos): Uint8Arr
       }
       case "par":
         if (bloque.negrita) b.push(ESC, 0x45, 1);
-        for (const l of lineaPar(bloque.izquierda, bloque.derecha, columnas)) linea(l);
+        for (const l of lineaPar(t(bloque.izquierda), t(bloque.derecha), columnas)) linea(l);
         if (bloque.negrita) b.push(ESC, 0x45, 0);
         break;
       case "separador":

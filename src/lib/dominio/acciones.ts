@@ -549,6 +549,7 @@ export const accionEncargado = z.discriminatedUnion("tipo", [
         .refine((n) => (BAUDIOS as readonly number[]).includes(n), "Velocidad no válida.")
         .optional(),
       columnas: z.number().int().min(24).max(64),
+      letras: z.enum(["europa", "basica"]).optional(),
       imprimeCocina: z.boolean(),
       imprimeBarra: z.boolean(),
       imprimeTickets: z.boolean(),
