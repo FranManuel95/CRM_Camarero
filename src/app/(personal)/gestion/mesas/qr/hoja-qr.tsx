@@ -49,23 +49,40 @@ export function HojaQR({ urlPublica }: { urlPublica: string }) {
               return (
                 <li
                   key={m.id}
-                  className="break-inside-avoid rounded-2xl bg-white p-4 text-center ring-1 ring-zinc-oscuro"
+                  className="break-inside-avoid overflow-hidden rounded-2xl bg-white text-center ring-1 ring-zinc-oscuro"
                 >
-                  <p className="font-rotulo text-xl font-bold">{estado.ajustes.nombreLocal}</p>
-                  <div
-                    className="mx-auto my-2 w-full max-w-44"
-                    dangerouslySetInnerHTML={{ __html: renderSVG(url, { border: 1 }) }}
-                  />
-                  <p className="font-rotulo text-3xl font-bold">{m.nombre}</p>
-                  <p className="text-sm">Escanea para ver la carta y pedir</p>
-                  <a
-                    href={url}
-                    className="no-imprimir mt-1 inline-flex min-h-10 items-center px-2 text-sm text-cobalto underline"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Probar
-                  </a>
+                  <div className="bg-tinta px-3 py-2 text-white print:[print-color-adjust:exact]">
+                    <p className="truncate font-rotulo text-lg font-bold">
+                      {estado.ajustes.nombreLocal}
+                    </p>
+                  </div>
+                  <div className="px-4 pt-3 pb-2">
+                    <p className="font-rotulo text-2xl leading-none font-bold">Escanea y pide</p>
+                    <p className="text-sm text-tinta-suave">Mira la carta y pide desde tu móvil</p>
+                    <div
+                      className="mx-auto my-2 w-full max-w-44"
+                      dangerouslySetInnerHTML={{ __html: renderSVG(url, { border: 2 }) }}
+                    />
+                    <p className="inline-block rounded-full bg-cobalto-claro px-4 py-0.5 font-rotulo text-2xl font-bold print:[print-color-adjust:exact]">
+                      {m.nombre}
+                    </p>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/marca/logo-fondo-claro.svg"
+                      alt="TPV Al Toque"
+                      width={120}
+                      height={23}
+                      className="mx-auto mt-2 h-5 w-auto"
+                    />
+                    <a
+                      href={url}
+                      className="no-imprimir mt-1 inline-flex min-h-10 items-center px-2 text-sm text-cobalto underline"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Probar
+                    </a>
+                  </div>
                 </li>
               );
             }),

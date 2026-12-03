@@ -29,6 +29,14 @@ export default async function Entrar() {
   return (
     <main className="grid min-h-dvh place-items-center bg-tinta px-4 py-10">
       <div className="w-full max-w-xs">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/marca/icono-app.svg"
+          alt=""
+          width={72}
+          height={72}
+          className="mx-auto mb-4 size-18"
+        />
         <h1 className="mb-1 text-center font-rotulo text-4xl font-bold text-white">
           {nombre ?? "TPV Al Toque"}
         </h1>

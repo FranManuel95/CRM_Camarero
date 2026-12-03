@@ -1,0 +1,17 @@
+TPV Al Toque | Kit de marca
+
+Adaptación vectorial reconstruida a partir de la propuesta aprobada. No es el archivo vectorial original; las curvas, la tipografía Inter Display y los colores se han recreado visualmente. Los SVG de marca incluyen texto convertido a curvas y no requieren instalar fuentes.
+
+01_Web: logo con transparencia en SVG y PNG para fondos claros y oscuros; imagen social 1200×630.
+02_App_y_favicon: icono SVG y PNG, versiones con fondo completo para PWA/Apple, favicon ICO 16/32/48 y SVG simplificado para tamaño pequeño. Para PWA 192/512 PNG; Apple Touch Icon 180 PNG. El icono con fondo completo es una opción de uso general; comprobar la zona segura si se usa como maskable.
+03_Tickets: PNG de 1 bit, negro puro sobre blanco, anchuras 384 y 576 px orientativas para impresoras térmicas de 58/80 mm (confirmar ancho imprimible en el modelo concreto). El comercio debe conservar sus propios datos fiscales en el ticket.
+04_QR_mesas: cartel 100×150 mm (PNG aprox. 300 ppp y SVG). El área central está vacía en la plantilla definitiva. La vista previa muestra el hueco y NO contiene un QR funcional. Generar un QR diferente por mesa con la URL real. Mantener el margen blanco de cuatro módulos alrededor del QR, no superponer el logo en el centro y comprobar con móviles antes de imprimir. Se incluye un generador Python opcional.
+05_Marca: símbolos monocromos y propuesta original de referencia.
+
+Colores propuestos para esta adaptación (sRGB):
+Azul principal #0750C8 / 7,80,200
+Azul marino #08182F / 8,24,47
+Amarillo #FFB719 / 255,183,25
+Blanco #FFFFFF / 255,255,255
+
+Favicon web: <link rel="icon" href="/favicon.svg" type="image/svg+xml"> y <link rel="icon" href="/favicon.ico" sizes="any">; <link rel="apple-touch-icon" href="/icono-180.png">.

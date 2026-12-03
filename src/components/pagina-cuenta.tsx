@@ -14,8 +14,15 @@ export function PaginaCuenta({
     <div className="min-h-dvh bg-zinc-claro">
       <header className="azulejo">
         <div className="bg-cobalto-oscuro/85 px-4 py-4">
-          <Link href="/" className="font-rotulo text-3xl font-bold text-white">
-            TPV Al Toque
+          <Link href="/" className="inline-block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/marca/logo-fondo-oscuro.svg"
+              alt="TPV Al Toque"
+              width={230}
+              height={45}
+              className="h-10 w-auto"
+            />
           </Link>
         </div>
       </header>

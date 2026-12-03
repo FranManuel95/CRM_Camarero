@@ -482,3 +482,12 @@ Estado en versión 7 (`clientes`; fuera `pagosOnline`). Todo con pruebas unitari
 - **tpvaltoque.es**: DNS puestos en DonDominio; esperando a que Red.es active el dominio.
 - **Auditorio**: impresoras (fotos), equipo (dos camareros), vincular aparatos, imprimir QR y
   limpiar los datos de prueba antes de empezar.
+
+## Logo (03/12/2026)
+
+- Kit de marca en `docs/marca/` (LEEME con colores y usos). En la app: `public/marca/` (logos e
+  icono en SVG), iconos de la app en `public/iconos/` (el maskable lleva el dibujo al 70 % para la
+  zona segura de Android), favicon e icono de Apple en `src/app/`, imagen para compartir en
+  `src/app/opengraph-image.png`.
+- Logo en portada, cabecera de las páginas de cuenta, pantalla de entrar y hoja de QR. El QR va
+  limpio (sin logo encima), como pide el kit.

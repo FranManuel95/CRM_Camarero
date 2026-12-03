@@ -42,8 +42,15 @@ export default async function Portada() {
       <header className="azulejo">
         <div className="bg-gradient-to-r from-cobalto-oscuro via-cobalto-oscuro/85 to-transparent px-4 py-14 text-white sm:px-10 sm:py-20">
           <div className="max-w-xl">
-            <h1 className="font-rotulo text-6xl leading-none font-bold sm:text-8xl">
-              TPV Al Toque
+            <h1>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/marca/logo-fondo-oscuro.svg"
+                alt="TPV Al Toque"
+                width={460}
+                height={90}
+                className="h-auto w-full max-w-md"
+              />
             </h1>
             <p className="mt-4 text-lg">
               {nube ? "El TPV para tu bar" : `El TPV de ${estado.ajustes.nombreLocal}`}: los
