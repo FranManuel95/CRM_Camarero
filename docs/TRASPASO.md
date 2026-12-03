@@ -471,3 +471,14 @@ Estado en versión 7 (`clientes`; fuera `pagosOnline`). Todo con pruebas unitari
 - Dominio: **https://tpvaltoque.com** (DNS en DonDominio: A 216.198.79.1 y 64.29.17.1, CNAME www).
   www y tpvaltoque.es redirigen en Vercel. `URL_PUBLICA` (Vercel, producción) es la dirección de
   los QR; `next.config.ts` redirige comanda-tpv.vercel.app a ella (salvo `/api`, por los cron).
+
+### Pendiente (03/12/2026)
+
+- **Correo de Supabase por Gmail** (SMTP `smtp.gmail.com:465` con contraseña de aplicación de la
+  cuenta de Gmail de TPV Al Toque). Google no dejó crear la contraseña de aplicación con la cuenta
+  recién hecha: reintentar al día siguiente. Después, plantillas de correo en español en
+  Authentication → Emails → Templates. El ticket por correo y el resumen diario usan Resend
+  (`RESEND_API_KEY`, `CORREO_REMITENTE`): si se quiere Gmail, hay que pasarlos a SMTP.
+- **tpvaltoque.es**: DNS puestos en DonDominio; esperando a que Red.es active el dominio.
+- **Auditorio**: impresoras (fotos), equipo (dos camareros), vincular aparatos, imprimir QR y
+  limpiar los datos de prueba antes de empezar.
