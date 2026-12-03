@@ -147,7 +147,8 @@ let programaPs = null;
 async function programaPowershell() {
   if (programaPs && existsSync(programaPs)) return programaPs;
   programaPs = path.join(os.tmpdir(), "comanda-imprimir-raw.ps1");
-  await fs.writeFile(programaPs, POWERSHELL_RAW, "utf8");
+  // Con BOM: PowerShell 5 lee sin él los .ps1 como ANSI y estropea las tildes.
+  await fs.writeFile(programaPs, `\ufeff${POWERSHELL_RAW}`, "utf8");
   return programaPs;
 }
 
@@ -235,14 +236,15 @@ export async function equipo() {
     sistema = await ejecutar("powershell.exe", [
       "-NoProfile",
       "-Command",
-      "Get-Printer | Select-Object -ExpandProperty Name",
+      // En UTF-8: si no, los nombres con tilde («Oído Cocina») llegan rotos.
+      "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Printer | Select-Object -ExpandProperty Name",
     ])
       .then(lineas)
       .catch(() => []);
     puertos = await ejecutar("powershell.exe", [
       "-NoProfile",
       "-Command",
-      "Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match '\\(COM\\d+\\)' } | Select-Object -ExpandProperty Name",
+      "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match '\\(COM\\d+\\)' } | Select-Object -ExpandProperty Name",
     ])
       .then((t) =>
         lineas(t).flatMap((nombre) => {
