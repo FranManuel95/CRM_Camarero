@@ -468,3 +468,6 @@ Estado en versión 7 (`clientes`; fuera `pagosOnline`). Todo con pruebas unitari
   siendo la palabra del oficio para lo que se manda a cocina y barra, y el nombre del repositorio.
 - Las copias de seguridad siguen con `formato: "comanda-copia"` para que las antiguas se puedan
   restaurar.
+- Dominio: **https://tpvaltoque.com** (DNS en DonDominio: A 216.198.79.1 y 64.29.17.1, CNAME www).
+  www y tpvaltoque.es redirigen en Vercel. `URL_PUBLICA` (Vercel, producción) es la dirección de
+  los QR; `next.config.ts` redirige comanda-tpv.vercel.app a ella (salvo `/api`, por los cron).

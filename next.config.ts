@@ -35,8 +35,29 @@ const cabeceras = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
+/**
+ * La dirección antigua de Vercel lleva a la de la marca (URL_PUBLICA), con la misma ruta: así
+ * los QR o enlaces que la tengan siguen funcionando. Menos /api, que la usan las tareas
+ * programadas de Vercel.
+ */
+const publica = process.env.URL_PUBLICA ? new URL(process.env.URL_PUBLICA) : null;
+const antigua = process.env.VERCEL_PROJECT_PRODUCTION_URL?.endsWith(".vercel.app")
+  ? process.env.VERCEL_PROJECT_PRODUCTION_URL
+  : "comanda-tpv.vercel.app";
+
 const config: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    if (!publica || publica.host === antigua) return [];
+    return [
+      {
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host", value: antigua }],
+        destination: `${publica.origin}/:path`,
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     // En desarrollo Next necesita evaluar código: la política solo va en producción.
     if (process.env.NODE_ENV !== "production") return [];
