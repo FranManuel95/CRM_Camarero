@@ -67,11 +67,11 @@ export async function POST(request: Request) {
     return json({ ok: true });
   }
   if (p.accion === "registro") {
-    // Las cuentas de los bares las crea Comanda al darles de alta. Aquí solo se crea la cuenta
-    // de quien vende Comanda (ADMIN_EMAILS), la primera vez.
+    // Las cuentas de los bares las crea TPV Al Toque al darles de alta. Aquí solo se crea la cuenta
+    // de quien vende TPV Al Toque (ADMIN_EMAILS), la primera vez.
     if (!esAdmin({ id: "", email: p.email }))
       return json(
-        { error: "Las cuentas las crea Comanda al dar de alta tu bar. Pídenos la tuya." },
+        { error: "Las cuentas las crea TPV Al Toque al dar de alta tu bar. Pídenos la tuya." },
         403,
       );
     const r = await registrar(p.email, p.clave, `${origen}/acceder?confirmado=1`);

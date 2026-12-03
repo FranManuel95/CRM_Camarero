@@ -5,16 +5,16 @@ import { listarLocales } from "@/lib/servidor/nube";
 import { duenoActual, esAdmin } from "@/lib/servidor/sesion";
 import { formatearFecha, formatearFechaHora } from "@/lib/fechas";
 
-export const metadata: Metadata = { title: "Panel de Comanda", robots: { index: false } };
+export const metadata: Metadata = { title: "Panel de TPV Al Toque", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-/** Para quien vende Comanda: todos los bares, de quién son y si se usan. */
+/** Para quien vende TPV Al Toque: todos los bares, de quién son y si se usan. */
 export default async function Admin() {
   if (!esAdmin(await duenoActual())) notFound();
   const bares = await listarLocales();
   const activos = bares.filter((b) => b.tickets30Dias > 0).length;
   return (
-    <PaginaCuenta titulo="Panel de Comanda" ancho="max-w-5xl">
+    <PaginaCuenta titulo="Panel de TPV Al Toque" ancho="max-w-5xl">
       <p className="mb-4 text-tinta-suave">
         {bares.length} bares · {activos} con ventas en los últimos 30 días
       </p>

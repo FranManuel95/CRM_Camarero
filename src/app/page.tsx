@@ -42,7 +42,9 @@ export default async function Portada() {
       <header className="azulejo">
         <div className="bg-gradient-to-r from-cobalto-oscuro via-cobalto-oscuro/85 to-transparent px-4 py-14 text-white sm:px-10 sm:py-20">
           <div className="max-w-xl">
-            <h1 className="font-rotulo text-7xl leading-none font-bold sm:text-8xl">Comanda</h1>
+            <h1 className="font-rotulo text-6xl leading-none font-bold sm:text-8xl">
+              TPV Al Toque
+            </h1>
             <p className="mt-4 text-lg">
               {nube ? "El TPV para tu bar" : `El TPV de ${estado.ajustes.nombreLocal}`}: los
               clientes piden desde el QR de su mesa, la comanda sale en cocina y barra, y tú cobras,
@@ -54,7 +56,7 @@ export default async function Portada() {
                   href="/registro"
                   className="inline-flex h-12 items-center rounded-lg bg-white px-5 font-semibold text-cobalto-oscuro hover:bg-zinc"
                 >
-                  Quiero Comanda en mi bar
+                  Quiero TPV Al Toque en mi bar
                 </Link>
                 <Link
                   href="/acceder"

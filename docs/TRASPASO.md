@@ -461,3 +461,10 @@ Estado en versión 7 (`clientes`; fuera `pagosOnline`). Todo con pruebas unitari
   y `borrar_complemento`. `guardar_producto` sin `complementos` conserva los que tenía.
 - Gestión → Carta → «Complementos»: lista, alta/edición con `EditorGrupo` (compartido con el
   editor de producto) y asignación por categoría o producto a producto.
+
+## Marca: TPV Al Toque (03/12/2026)
+
+- El producto se llama **TPV Al Toque** (dominio previsto: tpvaltoque.com y .es). «Comanda» sigue
+  siendo la palabra del oficio para lo que se manda a cocina y barra, y el nombre del repositorio.
+- Las copias de seguridad siguen con `formato: "comanda-copia"` para que las antiguas se puedan
+  restaurar.

@@ -85,7 +85,7 @@ export async function duenoActual(): Promise<Dueno | null> {
   return partes ? { id: partes[0]!, email: partes[1]! } : null;
 }
 
-/** Quien vende Comanda: los correos de ADMIN_EMAILS (separados por comas). */
+/** Quien vende TPV Al Toque: los correos de ADMIN_EMAILS (separados por comas). */
 export function esAdmin(dueno: Dueno | null) {
   const admins = (process.env.ADMIN_EMAILS ?? "")
     .split(",")

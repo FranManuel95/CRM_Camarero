@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 /** Para instalar la app en el móvil o la tablet, a pantalla completa y abriendo en la sala. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Comanda · TPV del bar",
-    short_name: "Comanda",
+    name: "TPV Al Toque",
+    short_name: "TPV Al Toque",
     description: "Sala, cocina, caja y carta QR del bar.",
     lang: "es",
     start_url: "/sala",

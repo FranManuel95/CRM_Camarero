@@ -211,7 +211,7 @@ export const AJUSTES: EntradaAyuda[] = [
   },
   {
     id: "instalar-app",
-    titulo: "Instalar Comanda como una app en el móvil o la tablet",
+    titulo: "Instalar TPV Al Toque como una app en el móvil o la tablet",
     preguntas: ["instalar app", "pantalla de inicio", "icono en el móvil", "descargar la app"],
     pasos: [
       "En Gestión → Ajustes → «App en este aparato», pulsa «Instalar la app».",

@@ -141,7 +141,7 @@ export const FUNCIONES = {
     grupo: "Aparatos",
     nombre: "App instalable",
     descripcion:
-      "Instalar Comanda en el móvil o la tablet, a pantalla completa, y que abra aunque la red vaya mal.",
+      "Instalar TPV Al Toque en el móvil o la tablet, a pantalla completa, y que abra aunque la red vaya mal.",
     defecto: true,
   },
   copias: {

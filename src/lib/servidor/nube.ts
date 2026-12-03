@@ -98,11 +98,11 @@ export type LocalAdmin = LocalResumen & {
 };
 export const listarLocales = () => rpc<LocalAdmin[]>("tpv_listar_locales", {});
 
-/** Por bar: si su dueño tiene más de uno en Comanda. Recordado 10 minutos. */
+/** Por bar: si su dueño tiene más de uno en TPV Al Toque. Recordado 10 minutos. */
 let variosPorBar: { hasta: number; bares: Map<string, boolean> } | null = null;
 
 /**
- * ¿El dueño de este bar lleva más de una facturación en Comanda? (campo IndicadorMultiplesOT de
+ * ¿El dueño de este bar lleva más de una facturación en TPV Al Toque? (campo IndicadorMultiplesOT de
  * VERI*FACTU, que se calcula por usuario del programa). Si no se puede saber, «no».
  */
 export async function duenoConVariosBares(local: string): Promise<boolean> {
@@ -166,7 +166,7 @@ export type AltaDeBar = DatosBarNuevo & {
 };
 
 /**
- * Alta de un bar por quien vende Comanda: para la cuenta del dueño (la crea si no existe, con
+ * Alta de un bar por quien vende TPV Al Toque: para la cuenta del dueño (la crea si no existe, con
  * la contraseña provisional). Devuelve el identificador del bar y si la cuenta es nueva.
  */
 export async function altaDeBar(

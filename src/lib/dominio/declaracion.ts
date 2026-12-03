@@ -7,7 +7,7 @@
 
 /** Lo que el programa dice de sí mismo, igual aquí que en los envíos a la AEAT. */
 export const SISTEMA = {
-  nombre: "Comanda",
+  nombre: "TPV Al Toque",
   /** Código de 2 caracteres (apartado 2.6 del anexo). */
   id: "CM",
   version: "1.0",

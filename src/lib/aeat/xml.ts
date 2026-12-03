@@ -16,7 +16,7 @@ const NS_SF = `${BASE}SuministroInformacion.xsd`;
 /** El bar que expide los tickets. */
 export type Obligado = { nombre: string; nif: string };
 
-/** El programa (Comanda) y quien lo fabrica, como pide el bloque SistemaInformatico. */
+/** El programa (TPV Al Toque) y quien lo fabrica, como pide el bloque SistemaInformatico. */
 export type SistemaInformatico = {
   nombreFabricante: string;
   nifFabricante: string;

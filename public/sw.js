@@ -1,4 +1,4 @@
-// Service worker de Comanda: guarda los archivos de la app para que arranque aunque la red vaya
+// Service worker de TPV Al Toque: guarda los archivos de la app para que arranque aunque la red vaya
 // mal. Los datos (/api) nunca se guardan aquí: siempre se piden al servidor.
 const VERSION = "comanda-v1";
 

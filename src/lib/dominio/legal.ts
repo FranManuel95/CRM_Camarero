@@ -150,7 +150,7 @@ export function legalDelBar(
 
 /** Aviso legal y privacidad de la propia plataforma (cuentas de dueño). */
 export function legalDePlataforma(prestador: Prestador | null, web: string): TextoLegal {
-  const titular = prestador?.nombre ?? "El titular de Comanda";
+  const titular = prestador?.nombre ?? "El titular de TPV Al Toque";
   const faltan = [
     !prestador && "LEGAL_TITULAR_NOMBRE y LEGAL_TITULAR_NIF",
     !prestador?.correo && "LEGAL_TITULAR_CORREO",

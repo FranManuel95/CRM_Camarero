@@ -15,7 +15,7 @@ const barNuevo = z.object({
 });
 
 /**
- * Alta de un bar. Solo la hace quien vende Comanda (ADMIN_EMAILS), para la cuenta del dueño:
+ * Alta de un bar. Solo la hace quien vende TPV Al Toque (ADMIN_EMAILS), para la cuenta del dueño:
  * se la crea con una contraseña provisional, o le añade el bar si ya tiene cuenta.
  */
 export async function POST(request: Request) {
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   if (!dueno) return json({ error: "Entra con tu cuenta." }, 401);
   if (!esAdmin(dueno))
     return json(
-      { error: "Los bares nuevos los da de alta Comanda. Pídenoslo y te lo montamos." },
+      { error: "Los bares nuevos los da de alta TPV Al Toque. Pídenoslo y te lo montamos." },
       403,
     );
   try {

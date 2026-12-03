@@ -26,7 +26,7 @@ async function enviar(url: string, cuerpo: unknown, metodo = "POST") {
 function claveProvisional() {
   const letras = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const azar = crypto.getRandomValues(new Uint32Array(10));
-  return `Comanda-${Array.from(azar, (n) => letras[n % letras.length]).join("")}`;
+  return `AlToque-${Array.from(azar, (n) => letras[n % letras.length]).join("")}`;
 }
 
 type Hecho = { nombre: string; id: string; correo: string; clave?: string; pin: string };
@@ -41,7 +41,7 @@ export function MisBares({
   vinculado: string | null;
   /** El correo de la cuenta con la que se ha entrado. */
   correo: string;
-  /** Quien vende Comanda: da de alta bares para la cuenta de cada dueño. */
+  /** Quien vende TPV Al Toque: da de alta bares para la cuenta de cada dueño. */
   admin: boolean;
 }) {
   const router = useRouter();
@@ -98,7 +98,7 @@ export function MisBares({
     <div className="space-y-6">
       {bares.length === 0 && !creando && (
         <Vacio titulo="Aún no tienes ningún bar">
-          Te lo damos de alta nosotros, ya montado. Pídeselo a quien te ha hablado de Comanda.
+          Te lo damos de alta nosotros, ya montado. Pídeselo a quien te ha hablado de TPV Al Toque.
         </Vacio>
       )}
       {hecho && (
@@ -126,8 +126,8 @@ export function MisBares({
       )}
       {bares.length > 1 && (
         <p className="rounded-xl bg-zinc-claro p-3 text-sm">
-          Comanda lleva la facturación de tus {bares.length} bares por separado: cada uno con sus
-          tickets, su numeración y su envío a Hacienda, como si fueran programas distintos.
+          TPV Al Toque lleva la facturación de tus {bares.length} bares por separado: cada uno con
+          sus tickets, su numeración y su envío a Hacienda, como si fueran programas distintos.
         </p>
       )}
       {bares.length > 0 && (

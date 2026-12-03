@@ -15,7 +15,7 @@ export function PaginaCuenta({
       <header className="azulejo">
         <div className="bg-cobalto-oscuro/85 px-4 py-4">
           <Link href="/" className="font-rotulo text-3xl font-bold text-white">
-            Comanda
+            TPV Al Toque
           </Link>
         </div>
       </header>

@@ -15,7 +15,7 @@ const rotulo = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Comanda · TPV para bares", template: "%s · Comanda" },
+  title: { default: "TPV Al Toque · el TPV para tu bar", template: "%s · TPV Al Toque" },
   description:
     "Carta QR con pedidos, app de camarero, cocina, caja, gastos e impresión de tickets.",
 };

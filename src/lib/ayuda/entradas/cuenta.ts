@@ -13,9 +13,9 @@ export const CUENTA: EntradaAyuda[] = [
       "abrir otro bar",
     ],
     pasos: [
-      "Las altas las hace Comanda: te deja el bar montado y te da tu cuenta (tu correo y una contraseña provisional).",
+      "Las altas las hace TPV Al Toque: te deja el bar montado y te da tu cuenta (tu correo y una contraseña provisional).",
       "El primer día, en «Entra con tu cuenta», pulsa «He olvidado la contraseña» y pon la tuya.",
-      "Si eres de la administración de Comanda: en «Mis bares», «Dar de alta un bar» con el «Correo del dueño», la «Contraseña provisional», el nombre del bar, el encargado y su PIN.",
+      "Si eres de la administración de TPV Al Toque: en «Mis bares», «Dar de alta un bar» con el «Correo del dueño», la «Contraseña provisional», el nombre del bar, el encargado y su PIN.",
     ],
     ruta: "/mis-bares",
     captura: false, // Solo con la cuenta en la nube: no sale en las capturas.
@@ -29,7 +29,7 @@ export const CUENTA: EntradaAyuda[] = [
     titulo: "Llevar varios bares con la misma cuenta",
     preguntas: ["otro bar", "segundo local", "cambiar de bar", "mis bares"],
     pasos: [
-      "¿Abres otro local? Pídeselo a Comanda: te lo añade a tu misma cuenta.",
+      "¿Abres otro local? Pídenoslo y te lo añadimos a tu misma cuenta.",
       "En «Mis bares», «Usar en este aparato» cambia de bar.",
       "Cada bar lleva su carta, su equipo, sus tickets y su caja por separado.",
     ],
@@ -87,10 +87,10 @@ export const CUENTA: EntradaAyuda[] = [
   },
   {
     id: "panel-comanda",
-    titulo: "Panel de Comanda (para quien vende el programa)",
+    titulo: "Panel de TPV Al Toque (para quien vende el programa)",
     preguntas: ["panel de administración", "todos los bares", "admin"],
     pasos: [
-      "Con una cuenta de administración, «Mis bares» → «Panel de Comanda» lista todos los bares, de quién son y si se usan.",
+      "Con una cuenta de administración, «Mis bares» → «Panel de TPV Al Toque» lista todos los bares, de quién son y si se usan.",
     ],
     ruta: "/admin",
     captura: false, // Solo con la cuenta en la nube: no sale en las capturas.
@@ -99,7 +99,7 @@ export const CUENTA: EntradaAyuda[] = [
   },
   {
     id: "legal-plataforma",
-    titulo: "Aviso legal, privacidad y declaración responsable de Comanda",
+    titulo: "Aviso legal, privacidad y declaración responsable de TPV Al Toque",
     preguntas: ["aviso legal", "privacidad de comanda", "condiciones", "declaración responsable"],
     pasos: [
       "El aviso legal y la privacidad de la plataforma están en «Aviso legal y privacidad», al pie de la web.",

@@ -30,7 +30,7 @@ export default async function Entrar() {
     <main className="grid min-h-dvh place-items-center bg-tinta px-4 py-10">
       <div className="w-full max-w-xs">
         <h1 className="mb-1 text-center font-rotulo text-4xl font-bold text-white">
-          {nombre ?? "Comanda"}
+          {nombre ?? "TPV Al Toque"}
         </h1>
         {nombre ? (
           <>

@@ -16,7 +16,7 @@ export function crearCopia(estado: Estado, local: string, ahora: string): Copia 
 }
 
 /**
- * Lee una copia y la pone al día. Rechaza lo que no sea una copia de Comanda y las copias cuya
+ * Lee una copia y la pone al día. Rechaza lo que no sea una copia de TPV Al Toque y las copias cuya
  * cadena de tickets no cuadra (alguien ha tocado o quitado tickets a mano).
  */
 export function leerCopia(texto: string): Copia {
@@ -24,7 +24,7 @@ export function leerCopia(texto: string): Copia {
   try {
     datos = JSON.parse(texto);
   } catch {
-    throw new ErrorAccion("Ese archivo no es una copia de Comanda.");
+    throw new ErrorAccion("Ese archivo no es una copia de TPV Al Toque.");
   }
   const copia = datos as Partial<Copia>;
   const e = copia?.estado as Partial<Estado> | undefined;
@@ -36,7 +36,7 @@ export function leerCopia(texto: string): Copia {
     !Array.isArray(e.productos) ||
     !Array.isArray(e.empleados)
   )
-    throw new ErrorAccion("Ese archivo no es una copia de Comanda.");
+    throw new ErrorAccion("Ese archivo no es una copia de TPV Al Toque.");
   const estado = migrar(e as Estado);
   // La cadena va en el orden en que se hicieron los tickets, que es como se guardan.
   const roto = verificarCadena(estado.tickets);

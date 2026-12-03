@@ -46,7 +46,7 @@ ${resumen.apartados
       `<h2 style="font-size:17px;margin:16px 0 4px">${escapar(a.titulo)}</h2><ul style="margin:0;padding-left:20px">${a.lineas.map((l) => `<li>${escapar(l)}</li>`).join("")}</ul>`,
   )
   .join("\n")}
-<p style="margin:24px 0 0;font-size:13px;color:#5b6670">Resumen automático de Comanda. Se apaga en Gestión → Ajustes.</p>
+<p style="margin:24px 0 0;font-size:13px;color:#5b6670">Resumen automático de TPV Al Toque. Se apaga en Gestión → Ajustes.</p>
 </div></body></html>`;
   return { asunto: resumen.asunto, texto: resumenEnTexto(resumen), html };
 }

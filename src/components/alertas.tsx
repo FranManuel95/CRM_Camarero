@@ -35,7 +35,7 @@ export function NotificarAlertas() {
       if (vistas.current.has(a.clave)) continue;
       vistas.current.add(a.clave);
       if (typeof Notification !== "undefined" && Notification.permission === "granted")
-        new Notification("Comanda", { body: a.texto, tag: a.clave });
+        new Notification("TPV Al Toque", { body: a.texto, tag: a.clave });
     }
   }, [alertas]);
   return null;

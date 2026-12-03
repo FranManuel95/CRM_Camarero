@@ -23,7 +23,7 @@ export default async function PaginaMisBares() {
           <>
             {" "}
             <Link href="/admin" className="font-semibold text-cobalto underline">
-              Panel de Comanda
+              Panel de TPV Al Toque
             </Link>
           </>
         )}
