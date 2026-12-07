@@ -520,6 +520,7 @@ export const accionEncargado = z.discriminatedUnion("tipo", [
       serieTicket: z.string().regex(/^[A-Z0-9-]{1,10}$/, "Solo mayúsculas, números y guiones"),
       imprimirComandas: z.boolean().optional(),
       preguntarPapel: z.boolean().optional(),
+      imprimirPeticionCuenta: z.boolean().optional(),
       preciosSoloEncargado: z.boolean().optional(),
       enlaceResena: z
         .union([

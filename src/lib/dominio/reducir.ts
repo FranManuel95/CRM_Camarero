@@ -246,12 +246,19 @@ function encolar(
     estado.trabajos.splice(0, estado.trabajos.length - MAX_TRABAJOS);
 }
 
-function avisar(estado: Estado, ctx: Contexto, mesaId: string, tipo: TipoAviso, detalle: string) {
+/** Pone un aviso en la sala. Devuelve false si ya había uno igual sin atender (lo renueva). */
+function avisar(
+  estado: Estado,
+  ctx: Contexto,
+  mesaId: string,
+  tipo: TipoAviso,
+  detalle: string,
+): boolean {
   const previo = estado.avisos.find((a) => a.mesaId === mesaId && a.tipo === tipo && !a.atendido);
   if (previo && tipo !== "listo") {
     previo.creadoEn = ctx.ahora;
     previo.detalle = detalle;
-    return;
+    return false;
   }
   const aviso: Aviso = {
     id: ctx.nuevoId(),
@@ -269,6 +276,7 @@ function avisar(estado: Estado, ctx: Contexto, mesaId: string, tipo: TipoAviso, 
     );
     estado.avisos = estado.avisos.filter((a) => !sobran.has(a.id));
   }
+  return true;
 }
 
 function atenderAvisos(estado: Estado, mesaId: string, tipos: TipoAviso[]) {
@@ -2072,7 +2080,32 @@ export function reducirCliente(
       const como = { efectivo: "en efectivo", tarjeta: "con tarjeta", bizum: "con Bizum" }[
         accion.metodo
       ];
-      avisar(estado, ctx, mesaId, "cuenta", `Pagará ${como} · ${euros(totalCuenta(cuenta))}`);
+      const nuevo = avisar(
+        estado,
+        ctx,
+        mesaId,
+        "cuenta",
+        `Pagará ${como} · ${euros(totalCuenta(cuenta))}`,
+      );
+      // Si el dueño lo quiere, sale también en la impresora de barra (una vez por petición).
+      if (nuevo && estado.ajustes.imprimirPeticionCuenta) {
+        const mesa = mesaDeCuenta(estado, cuenta);
+        encolar(
+          estado,
+          ctx,
+          trabajos,
+          "precuenta",
+          `Piden la cuenta · ${mesa.nombre}`,
+          [
+            { tipo: "texto", texto: "PIDEN LA CUENTA", alinear: "centro", negrita: true },
+            { tipo: "texto", texto: mesa.nombre, alinear: "centro", grande: true },
+            { tipo: "texto", texto: `Pagará ${como}`, alinear: "centro" },
+            { tipo: "espacio" },
+            ...plantillaPrecuenta({ ajustes: estado.ajustes, mesa, cuenta, fecha: ctx.ahora }),
+          ],
+          "barra",
+        );
+      }
       break;
     }
     case "sumar_al_club": {

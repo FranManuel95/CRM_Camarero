@@ -256,6 +256,28 @@ describe("pedidos desde el QR", () => {
     ).toThrow("nada que cobrar");
   });
 
+  it("imprime en la barra que piden la cuenta solo si el dueño lo activa", () => {
+    const t = preparar();
+    const pedido = { productoId: "prod-5-2", cantidad: 1, opciones: [], nota: "" };
+    const base = reducirCliente(t.estado, t.mesa.token, { tipo: "pedir", lineas: [pedido] }, ctx);
+    const pedir = { tipo: "pedir_cuenta", metodo: "tarjeta" } as const;
+    // Apagado (por defecto): solo el aviso.
+    const sinPapel = reducirCliente(base.estado, t.mesa.token, pedir, ctx);
+    expect(sinPapel.trabajos).toHaveLength(0);
+    expect(sinPapel.estado.avisos.some((a) => a.tipo === "cuenta" && !a.atendido)).toBe(true);
+    // Encendido: sale en la barra, una vez por petición.
+    const encendido = {
+      ...base.estado,
+      ajustes: { ...base.estado.ajustes, imprimirPeticionCuenta: true },
+    };
+    const r = reducirCliente(encendido, t.mesa.token, pedir, ctx);
+    expect(r.trabajos.map((j) => j.titulo)).toEqual(["Piden la cuenta · Mesa 1"]);
+    expect(r.trabajos[0]!.destino).toBe("barra");
+    expect(JSON.stringify(r.trabajos[0]!.documento)).toContain("Pagará con tarjeta");
+    const otraVez = reducirCliente(r.estado, t.mesa.token, { ...pedir, metodo: "efectivo" }, ctx);
+    expect(otraVez.trabajos).toHaveLength(0);
+  });
+
   it("no duplica el aviso de llamar al camarero", () => {
     const t = preparar();
     t.estado = reducirCliente(t.estado, t.mesa.token, { tipo: "llamar_camarero" }, ctx).estado;

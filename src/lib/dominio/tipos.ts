@@ -53,6 +53,8 @@ export type Ajustes = {
   imprimirComandas?: boolean;
   /** Al pulsar «Mandar», preguntar si sale en papel o solo en pantalla (en vez de lo de arriba). */
   preguntarPapel?: boolean;
+  /** Cuando un cliente pide la cuenta desde el QR, sale también en papel en la barra. */
+  imprimirPeticionCuenta?: boolean;
   /** Solo el encargado puede cambiar precios y hacer descuentos al cobrar. */
   preciosSoloEncargado?: boolean;
   /** Funciones encendidas o apagadas (ver funciones.ts). Lo que no está, va por defecto. */

@@ -349,6 +349,7 @@ export const SALA: EntradaAyuda[] = [
     pasos: [
       "En «Sala», el bloque «Avisos» dice qué mesa llama o pide la cuenta.",
       "Cuando lo atiendas, pulsa «Hecho».",
+      "Si el dueño lo ha activado en Ajustes, cuando piden la cuenta también sale en papel en la barra.",
     ],
     ruta: "/sala",
     captura: { marca: "Ver" },

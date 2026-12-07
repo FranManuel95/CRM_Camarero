@@ -108,6 +108,12 @@ export function Ajustes() {
             ayuda="Al pulsar «Mandar», el camarero elige «Con papel» o «Solo en pantalla» cada vez."
           />
           <Interruptor
+            activo={a.imprimirPeticionCuenta ?? false}
+            alCambiar={(v) => setA({ ...a, imprimirPeticionCuenta: v })}
+            etiqueta="Cuando piden la cuenta por el QR, sale en papel en la barra"
+            ayuda="Además del aviso en la app, la impresora de barra saca la cuenta de la mesa y cómo quieren pagar, lista para llevarla."
+          />
+          <Interruptor
             activo={a.preciosSoloEncargado ?? false}
             alCambiar={(v) => setA({ ...a, preciosSoloEncargado: v })}
             etiqueta="Solo el encargado cambia precios y hace descuentos"

@@ -145,9 +145,11 @@ export const AJUSTES: EntradaAyuda[] = [
   },
   {
     id: "ajustes-servicio",
-    titulo: "Comandas en papel y quién puede hacer descuentos",
+    titulo: "Comandas en papel, cuenta pedida en papel y quién hace descuentos",
     preguntas: [
       "comandas sin papel",
+      "imprimir cuando piden la cuenta",
+      "aviso de cuenta en papel",
       "no imprimir comandas",
       "preguntar si imprime",
       "solo el encargado hace descuentos",
@@ -156,6 +158,7 @@ export const AJUSTES: EntradaAyuda[] = [
       "En Gestión → Ajustes → «Servicio»:",
       "«Las comandas salen en papel en cocina y barra» (si lo quitas, solo en pantalla).",
       "«Preguntar al mandar si sale en papel»: al pulsar «Mandar», el camarero elige cada vez.",
+      "«Cuando piden la cuenta por el QR, sale en papel en la barra»: además del aviso, la barra imprime la cuenta de la mesa y cómo quieren pagar.",
       "«Solo el encargado cambia precios y hace descuentos».",
       "Pulsa «Guardar ajustes».",
     ],
