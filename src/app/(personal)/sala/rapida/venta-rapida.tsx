@@ -51,6 +51,7 @@ export function VentaRapida() {
   const { estado, hacer } = useDatos();
   const puedeCobrar = usePuede("cobrar");
   const propinas = useFuncion("propinas");
+  const bizum = useFuncion("bizum");
   const activa = useFuncion("ventaRapida");
   const [cesta, setCesta] = useState<EnCesta[]>([]);
   const [cobrando, setCobrando] = useState(false);
@@ -180,6 +181,7 @@ export function VentaRapida() {
         comensales={1}
         permitirPartes={false}
         permitirPropina={propinas}
+        bizum={bizum}
         alCerrar={() => setCobrando(false)}
         cobrar={async ({ pagos, propina, imprimir }, mensaje) => {
           const ok = await hacer(

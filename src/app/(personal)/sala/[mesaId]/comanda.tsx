@@ -80,6 +80,7 @@ export function Comanda({
   const paraDespues = useFuncion("paraDespues");
   const porPartes = useFuncion("cobrarPorPartes");
   const propinas = useFuncion("propinas");
+  const bizum = useFuncion("bizum");
   const conFiado = useFuncion("fiado");
   const conClub = useFuncion("club");
   const fiado = conFiado && conClub;
@@ -458,6 +459,7 @@ export function Comanda({
         comensales={cuenta.comensales}
         permitirPartes={porPartes}
         permitirPropina={propinas}
+        bizum={bizum}
         fiadoA={fiado ? estado.clientes.find((c) => c.id === cuenta.clienteId)?.nombre : undefined}
         alCerrar={() => setDialogo(null)}
         ticketPapel={!estado.mesas.find((m) => m.id === cuenta.mesaId)?.sinTicket}

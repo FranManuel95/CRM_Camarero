@@ -278,6 +278,23 @@ describe("pedidos desde el QR", () => {
     expect(otraVez.trabajos).toHaveLength(0);
   });
 
+  it("con Bizum apagado, el cliente no puede elegirlo al pedir la cuenta", () => {
+    const t = preparar();
+    const pedido = { productoId: "prod-5-2", cantidad: 1, opciones: [], nota: "" };
+    const base = reducirCliente(t.estado, t.mesa.token, { tipo: "pedir", lineas: [pedido] }, ctx);
+    const sinBizum = {
+      ...base.estado,
+      ajustes: { ...base.estado.ajustes, funciones: { bizum: false } },
+    };
+    expect(() =>
+      reducirCliente(sinBizum, t.mesa.token, { tipo: "pedir_cuenta", metodo: "bizum" }, ctx),
+    ).toThrow("Bizum");
+    expect(
+      reducirCliente(sinBizum, t.mesa.token, { tipo: "pedir_cuenta", metodo: "tarjeta" }, ctx)
+        .estado.avisos,
+    ).toHaveLength(2);
+  });
+
   it("no duplica el aviso de llamar al camarero", () => {
     const t = preparar();
     t.estado = reducirCliente(t.estado, t.mesa.token, { tipo: "llamar_camarero" }, ctx).estado;

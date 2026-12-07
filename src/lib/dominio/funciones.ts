@@ -31,6 +31,12 @@ export const FUNCIONES = {
     descripcion: "Apuntar la propina al cobrar; sale en el cierre y en los informes.",
     defecto: true,
   },
+  bizum: {
+    grupo: "Servicio",
+    nombre: "Bizum",
+    descripcion: "Cobrar con Bizum y que el cliente lo elija al pedir la cuenta desde el QR.",
+    defecto: true,
+  },
   tarifas: {
     grupo: "Servicio",
     nombre: "Precios por horario y zona",

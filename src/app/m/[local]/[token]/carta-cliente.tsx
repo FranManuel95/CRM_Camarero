@@ -630,8 +630,13 @@ export function CartaCliente({
             ) : (
               <>
                 <p className="mb-2 font-semibold">{t.pedirCuenta}</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {(["tarjeta", "efectivo", "bizum"] as const).map((m) => (
+                <div
+                  className={clsx("grid gap-2", vista.local.bizum ? "grid-cols-3" : "grid-cols-2")}
+                >
+                  {(vista.local.bizum
+                    ? (["tarjeta", "efectivo", "bizum"] as const)
+                    : (["tarjeta", "efectivo"] as const)
+                  ).map((m) => (
                     <Boton
                       key={m}
                       disabled={enviando}

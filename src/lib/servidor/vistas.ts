@@ -181,6 +181,8 @@ export function vistaCliente(estado: Estado, token: string, ahora = new Date().t
       pedidosActivos: estado.ajustes.pedidosQRActivos,
       confirmarPedidos: estado.ajustes.confirmarPedidosQR,
       ingles: activa(ajustes, "cartaIngles"),
+      /** Si se puede elegir Bizum al pedir la cuenta. */
+      bizum: activa(ajustes, "bizum"),
       ticketCorreo: disponible(ajustes, servidor, "ticketCorreo"),
       /** Enlace para dejar una reseña, si el bar lo pide. */
       resena: (activa(ajustes, "resenas") && ajustes.enlaceResena) || null,

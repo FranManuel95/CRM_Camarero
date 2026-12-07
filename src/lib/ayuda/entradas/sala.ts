@@ -225,6 +225,7 @@ export const SALA: EntradaAyuda[] = [
     pasos: [
       "Abre la mesa y pulsa «Cobrar».",
       "Elige «Efectivo», «Tarjeta» o «Bizum». En efectivo, escribe lo que te dan o usa los billetes rápidos y «Justo» para ver el cambio.",
+      "Si el bar no acepta Bizum, apágalo en Gestión → Funciones: deja de salir al cobrar y en la carta QR.",
       "Si pagan una parte con tarjeta y otra en efectivo, elige pago mezclado: pon lo de «Con tarjeta» y lo que entregan en efectivo.",
       "Confirma: sale el ticket y la mesa queda libre.",
     ],
@@ -232,6 +233,7 @@ export const SALA: EntradaAyuda[] = [
     captura: { marca: "Efectivo" },
     quien: "equipo",
     permiso: "cobrar",
+    funciones: ["bizum"],
     acciones: ["cobrar"],
     nota: "Desde «Cobrar» también se llega a «Cambiar precios o hacer un descuento». Si no tienes permiso, sale «Cobra el encargado».",
     ver: ["cobrar-partes", "propina"],

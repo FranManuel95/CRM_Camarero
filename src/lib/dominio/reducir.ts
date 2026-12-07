@@ -370,6 +370,7 @@ function cobrarLineas(
   imprimir = true,
 ) {
   if (!turnoAbierto(estado)) falla("Abre la caja antes de cobrar (Gestión → Caja).");
+  if (pagos.some((p) => p.metodo === "bizum")) apagada(estado, "bizum");
   if (pagos.some((p) => p.metodo === "fiado")) {
     apagada(estado, "fiado");
     if (!cuenta.clienteId || !estado.clientes.some((c) => c.id === cuenta.clienteId))
@@ -2077,6 +2078,8 @@ export function reducirCliente(
       if (llevar) falla("El encargo se paga al recogerlo.");
       const cuenta =
         cuentaDeMesa(estado, mesaId) ?? falla("Todavía no hay nada que cobrar en esta mesa.");
+      if (accion.metodo === "bizum" && !activa(estado.ajustes, "bizum"))
+        falla("Aquí no se puede pagar con Bizum: elige tarjeta o efectivo.");
       const como = { efectivo: "en efectivo", tarjeta: "con tarjeta", bizum: "con Bizum" }[
         accion.metodo
       ];

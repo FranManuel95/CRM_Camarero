@@ -59,6 +59,7 @@ export function Cobrar({
   permitirPropina = true,
   fiadoA,
   ticketPapel = true,
+  bizum = true,
 }: {
   abierto: boolean;
   /** Lo que queda por cobrar. */
@@ -77,6 +78,8 @@ export function Cobrar({
   fiadoA?: string;
   /** Si el ticket sale en papel de entrada (hay mesas que nunca lo quieren). */
   ticketPapel?: boolean;
+  /** Si el bar acepta Bizum (Gestión → Funciones). */
+  bizum?: boolean;
 }) {
   const [modo, setModo] = useState<"todo" | "platos">("todo");
   const [cuantas, setCuantas] = useState<Record<string, number>>({});
@@ -250,12 +253,17 @@ export function Cobrar({
       )}
 
       <div
-        className={clsx("mt-3 mb-4 grid gap-2", fiadoA ? "grid-cols-5" : "grid-cols-4")}
+        className={clsx(
+          "mt-3 mb-4 grid gap-2",
+          { 3: "grid-cols-3", 4: "grid-cols-4", 5: "grid-cols-5" }[
+            3 + (bizum ? 1 : 0) + (fiadoA ? 1 : 0)
+          ],
+        )}
         role="radiogroup"
         aria-label="Forma de pago"
       >
         {[
-          ...METODOS,
+          ...METODOS.filter((m) => bizum || m.metodo !== "bizum"),
           { metodo: "mixto" as const, texto: "Mixto", icono: CreditCard },
           ...(fiadoA ? [FIADO] : []),
         ].map(({ metodo: m, texto, icono: Icono }) => (
